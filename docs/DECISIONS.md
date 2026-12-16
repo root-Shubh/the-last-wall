@@ -65,3 +65,24 @@ Each design or technical decision is recorded here: date, decision, reason, and 
 ### 2026-11-14: Large numbers deferred to M4
 - **Decision:** M1 uses plain numeric types. Mantissa and exponent representation comes with the instability work in M4.
 - **Reason:** M1 values stay far below overflow, and the representation is only needed once progression reaches it.
+
+## Unreal Engine migration (SVTLW-106)
+
+### 2026-12-15: Rebuild in Unreal Engine 5 as 2.5D (SVTLW-107)
+- **Decision:** the Unreal version keeps the side-on lane gameplay, but is rendered as 2.5D: 3D characters, enemies and fortress on a fixed side camera with slight perspective. Gameplay logic stays on a 2D lane.
+- **Reason:** the lane layout keeps hordes readable and the simulation deterministic. 3D art gives the lighting, depth, VFX and animation that make a game look AAA, and openly licensed 3D asset kits are far more plentiful than 2D ones. Unreal's own 2D tools are weak.
+- **Rejected:** staying 2D (no benefit from Unreal); full 3D camera control (breaks lane readability, large content cost); Paper2D (poor fit for AAA presentation).
+
+### 2026-12-15: Free and open assets only
+- **Decision:** every asset must be free to use commercially under CC0, MIT, Apache-2.0, or CC-BY (credit given). No licences with non-commercial, no-derivatives, or share-alike terms for game content. Every asset is recorded in `assets/CREDITS.md` with source and licence before it is committed.
+- **Reason:** the game is intended for Steam, so commercial use must be clean.
+- **Rejected:** paid marketplace packs (budget); assets whose licence cannot be verified; AI-generated art with unclear terms.
+
+### 2026-12-15: Portable core, then Unreal on top
+- **Decision:** game rules (BigNum, damage, economy, waves, save format) are ported first as a plain C++17 library in `core/`, with no Unreal dependency, tested by a normal C++ test runner and CI. The Unreal project wraps it in a module.
+- **Reason:** Unreal cannot run in CI or in a headless sandbox, but plain C++ can. This keeps the rules verifiable, identical to the Godot behaviour, and reusable if the engine changes again.
+- **Rejected:** writing all rules directly as Unreal classes (cannot be tested without the editor).
+
+### 2026-12-15: Engine terms to check
+- **Note:** Unreal Engine is free to download. Royalty and licence terms apply above a revenue threshold. Check Epic's current terms before release (SVTLW-115).
+
