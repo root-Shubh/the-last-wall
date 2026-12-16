@@ -15,6 +15,19 @@ Milestones are tracked in Jira project SVTLW. Epics are SVTLW-1 to SVTLW-19.
 | M7 | Production quality | Not started. Includes final art and audio (SVTLW-86 to SVTLW-88). |
 | M8 | Release candidate | Not started |
 
+## Unreal Engine 5 migration (SVTLW-106)
+
+The game is to be rebuilt in Unreal Engine 5 as 2.5D. The decisions are in `DECISIONS.md` and the
+plan is in `UNREAL_PLAN.md`. The M1 to M8 table above tracks the Godot build.
+
+| Order | Scope | Jira | Status |
+|---|---|---|---|
+| 1 | Vision and scope decisions | SVTLW-107 | Done |
+| 2 | Portable C++ rules library in `core/` | SVTLW-109 | In progress: BigNum and damage pipeline ported |
+| 3 | Unreal project scaffold, Git LFS and CI | SVTLW-108 | Not started |
+| 4 | Gameplay, UI, art, VFX and audio | SVTLW-110 to SVTLW-113 | Not started |
+| 5 | Parity and QA, Steam release, retire Godot | SVTLW-114 to SVTLW-116 | Not started |
+
 ## M1 report (SVTLW-48)
 
 **What M1 contains.** A player can press Play, pick a character and name, watch the opening intro, recruit archers, start waves, see wall damage and resources on the top bar, buy upgrades through the battlefield systems, save and reload, and quit. Waves 1 to 10 come from data.
