@@ -9,7 +9,11 @@ cases, and then wrapped by an Unreal module (SVTLW-108).
 
 - `include/tlw/big_num.hpp`: `BigNum`, port of `game/systems/big_num.gd`.
 - `include/tlw/damage.hpp`: damage pipeline, port of `game/systems/damage_calculator.gd`.
-- `tests/`: the Godot test cases, ported one for one.
+- `include/tlw/economy.hpp`: wave generation, upgrade costs and building output, ports of
+  `wave_generator.gd`, `upgrade_manager.gd` and `production_manager.gd` (calculations only).
+- `include/tlw/godot_random.hpp`: Godot's random generator and string hash, so seeded picks match.
+- `tests/`: ported Godot test cases, plus `fixtures/economy_parity.csv`, which both the C++ test
+  and `game/tests/test_core_parity.gd` must reproduce. Regenerate it with `make_parity_table.cpp`.
 
 ## Build and test
 
@@ -27,5 +31,5 @@ ctest --test-dir core/build --output-on-failure
 
 ## Not ported yet
 
-Economy, waves, the Horde Director, balance simulator and the save container.
+Purchasing and production state, wave running, the Horde Director, balance simulator and the save container.
 They follow the same pattern and are tracked under SVTLW-109 and SVTLW-110.
