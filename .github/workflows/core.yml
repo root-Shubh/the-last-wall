@@ -1,0 +1,29 @@
+name: core
+
+on:
+  pull_request:
+  push:
+    branches: [develop, qa, staging, release, master]
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build core/build --config Release
+
+      - name: Test
+        run: ctest --test-dir core/build --build-config Release --output-on-failure
