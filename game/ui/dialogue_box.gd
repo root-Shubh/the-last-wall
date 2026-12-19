@@ -18,28 +18,35 @@ func build() -> void:
 	_built = true
 	layer = 25
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(140.0, 500.0)
-	_panel.custom_minimum_size = Vector2(1000.0, 150.0)
+	_panel.theme_type_variation = "RaisedPanel"
+	_panel.position = Vector2(140.0, 484.0)
+	_panel.custom_minimum_size = Vector2(1000.0, 128.0)
 	add_child(_panel)
 	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", UITheme.spacing("lg"))
 	_panel.add_child(row)
 	# Placeholder portrait until the art pass (SVTLW-86): a coloured block with the speaker's initial.
 	_portrait = ColorRect.new()
 	_portrait.custom_minimum_size = Vector2(96.0, 96.0)
 	row.add_child(_portrait)
 	_portrait_initial = Label.new()
-	_portrait_initial.position = Vector2(34.0, 30.0)
+	_portrait_initial.theme_type_variation = "PortraitLabel"
+	_portrait_initial.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait_initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portrait_initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_portrait.add_child(_portrait_initial)
 	var column: VBoxContainer = VBoxContainer.new()
 	row.add_child(column)
 	_speaker = Label.new()
+	_speaker.theme_type_variation = "HeadingLabel"
 	column.add_child(_speaker)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(860.0, 80.0)
+	_text.custom_minimum_size = Vector2(840.0, 56.0)
 	column.add_child(_text)
 	var hint: Label = Label.new()
 	hint.text = "Enter: next    Esc: skip"
+	hint.theme_type_variation = "MutedLabel"
 	column.add_child(hint)
 	hide()
 
@@ -61,8 +68,7 @@ func _on_line(speaker: String, text: String, _choices: PackedStringArray) -> voi
 
 ## A stable colour per speaker, so each character keeps the same block.
 func _colour_for(speaker: String) -> Color:
-	var hash_value: int = speaker.hash()
-	return Color(0.35 + 0.4 * float(hash_value & 0xFF) / 255.0, 0.35 + 0.4 * float((hash_value >> 8) & 0xFF) / 255.0, 0.45 + 0.35 * float((hash_value >> 16) & 0xFF) / 255.0)
+	return UITheme.palette_pick(speaker)
 
 
 func _unhandled_input(event: InputEvent) -> void:

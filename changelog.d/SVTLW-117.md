@@ -1,0 +1,2 @@
+### Changed
+- UI overhaul: one token-driven theme (`game/ui/theme/tokens.json` and `ui_theme.gd`) now styles every screen. New dark blue look with a single cyan accent, visible focus ring for keyboard and controller, shape-and-colour resource icons, a wall health bar, a bottom control dock, outlined damage numbers, and a damage dealt and received chart on the stats screen. Contrast is asserted by a new test (SVTLW-117).

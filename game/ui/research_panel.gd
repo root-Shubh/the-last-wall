@@ -5,7 +5,7 @@ class_name ResearchPanel
 extends CanvasLayer
 
 const PANEL_POSITION: Vector2 = Vector2(16.0, 48.0)
-const PANEL_WIDTH: float = 260.0
+const PANEL_WIDTH: float = 316.0
 
 var manager: ResearchManager = null
 var _column: VBoxContainer
@@ -32,23 +32,20 @@ func build() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.position = PANEL_POSITION
 	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0.0)
-	# A solid panel, so the battle does not show through the research list.
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.11, 0.15, 0.97)
-	style.border_color = Color(0.45, 0.4, 0.3)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(8)
-	panel.add_theme_stylebox_override("panel", style)
+	# The raised panel is near-opaque, so the battle does not show through the research list.
+	panel.theme_type_variation = "RaisedPanel"
 	add_child(panel)
 	# The list scrolls inside a fixed height, so it never runs off the bottom of the screen.
 	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(PANEL_WIDTH - 16.0, 560.0)
+	scroll.custom_minimum_size = Vector2(PANEL_WIDTH - 16.0, 500.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	_column = VBoxContainer.new()
-	_column.custom_minimum_size = Vector2(PANEL_WIDTH - 32.0, 0.0)
+	_column.custom_minimum_size = Vector2(PANEL_WIDTH - 48.0, 0.0)
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_column)
 	_points_label = Label.new()
+	_points_label.theme_type_variation = "HeadingLabel"
 	_column.add_child(_points_label)
 
 
@@ -79,7 +76,8 @@ func _rebuild_buttons() -> void:
 		return
 	for branch: String in ResearchDefinition.BRANCHES:
 		var header: Label = Label.new()
-		header.text = branch
+		header.text = branch.to_upper()
+		header.theme_type_variation = "MutedLabel"
 		_column.add_child(header)
 		for data: ResearchDefinition in manager.definitions:
 			if data.branch != branch:
