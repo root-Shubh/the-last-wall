@@ -8,6 +8,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	var state: Node = root.get_node("GameState")
 	_test_data()
+	_test_folder_without_slash(state)
 	_test_prerequisites(state)
 	_test_exclusive(state)
 	_test_persistence(state)
@@ -50,6 +51,14 @@ func _test_data() -> void:
 			all_prereqs_exist = all_prereqs_exist and ids.has(other)
 	_check(all_prereqs_exist, "every prerequisite and exclusion id exists")
 	manager.free()
+
+
+func _test_folder_without_slash(state: Node) -> void:
+	print("folder path without a trailing slash (SVTLW-118)")
+	var manager: ResearchManager = _manager(state)
+	var expected: int = manager.definitions.size()
+	manager.load_definitions("res://resources/research")
+	_check(expected > 0 and manager.definitions.size() == expected, "same definitions load with or without the slash")
 
 
 func _test_prerequisites(state: Node) -> void:
