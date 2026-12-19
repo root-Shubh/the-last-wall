@@ -17,20 +17,9 @@ func build() -> void:
 		return
 	_built = true
 	layer = 30
-	# An opaque full-screen backdrop, so the main menu buttons behind the picker do not show through.
-	var backdrop: ColorRect = ColorRect.new()
-	backdrop.color = Color(0.12, 0.12, 0.14, 1.0)
-	backdrop.anchor_right = 1.0
-	backdrop.anchor_bottom = 1.0
-	add_child(backdrop)
-	var panel: VBoxContainer = VBoxContainer.new()
-	panel.position = Vector2(440.0, 200.0)
-	panel.custom_minimum_size = Vector2(400.0, 0.0)
-	add_child(panel)
-
-	var title: Label = Label.new()
-	title.text = "Choose your commander"
-	panel.add_child(title)
+	# The frame has an opaque full-screen backdrop, so the main menu buttons behind the picker do not show through.
+	var panel: VBoxContainer = ScreenKit.begin(self, "Choose your commander", 520)
+	panel.add_theme_constant_override("separation", UITheme.spacing("md"))
 
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Name (1 to 16 characters)"
@@ -53,7 +42,11 @@ func build() -> void:
 	panel.add_child(back)
 
 	_error = Label.new()
+	_error.theme_type_variation = "ErrorLabel"
 	panel.add_child(_error)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			_name_edit.grab_focus.call_deferred())
 	hide()
 
 

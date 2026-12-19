@@ -6,7 +6,6 @@ extends CanvasLayer
 
 const PANEL_POSITION: Vector2 = Vector2(1008.0, 48.0)
 const PANEL_WIDTH: float = 260.0
-const PANEL_HEIGHT: float = 620.0
 ## Recruit slot layout, same as BattleControls so both place units in the same spots.
 const RECRUIT_START_X: float = 190.0
 const RECRUIT_STEP_X: float = 30.0
@@ -55,7 +54,7 @@ func build() -> void:
 	layer = 12
 	_panel = PanelContainer.new()
 	_panel.position = PANEL_POSITION
-	_panel.custom_minimum_size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
+	_panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0.0)
 	add_child(_panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.custom_minimum_size = Vector2(PANEL_WIDTH - 16.0, 0.0)
@@ -63,7 +62,7 @@ func build() -> void:
 
 	_unit_box = _section(column)
 	_unit_stats = _text(_unit_box)
-	_text(_unit_box, "Targeting")
+	_text(_unit_box, "Targeting").theme_type_variation = "MutedLabel"
 	for mode: int in Targeting.Mode.values():
 		var button: Button = Button.new()
 		button.text = Targeting.mode_name(mode)
@@ -79,7 +78,7 @@ func build() -> void:
 	_building_stats = _text(_building_box)
 
 	_recruit_box = _section(column)
-	_text(_recruit_box, "Recruit")
+	_text(_recruit_box, "Recruit").theme_type_variation = "HeadingLabel"
 	_recruit_gold = _text(_recruit_box)
 
 	clear()

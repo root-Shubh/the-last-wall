@@ -17,6 +17,10 @@ GameState="*res://autoload/game_state.gd"
 SaveManager="*res://autoload/save_manager.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 
+[gui]
+
+theme/custom="res://ui/theme/main_theme.tres"
+
 [display]
 
 window/size/viewport_width=1280
