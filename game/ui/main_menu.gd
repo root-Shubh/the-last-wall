@@ -35,47 +35,64 @@ func build() -> void:
 	if not _buttons.is_empty():
 		return
 	layer = 20
-	# Backdrop and title, drawn first so everything else sits on top (menu looked bare before).
-	var backdrop: ColorRect = ColorRect.new()
-	backdrop.color = Color(0.08, 0.09, 0.12, 1.0)
-	backdrop.anchor_right = 1.0
-	backdrop.anchor_bottom = 1.0
+	var backdrop: Panel = Panel.new()
+	backdrop.theme_type_variation = "ScreenBackdrop"
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var ground: ColorRect = ColorRect.new()
-	ground.color = Color(0.16, 0.12, 0.09, 1.0)
-	ground.anchor_top = 0.78
-	ground.anchor_right = 1.0
-	ground.anchor_bottom = 1.0
-	add_child(ground)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_CENTER)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	column.custom_minimum_size = Vector2(320.0, 0.0)
+	column.add_theme_constant_override("separation", UITheme.spacing("xs") + 2)
+	add_child(column)
 	var title: Label = Label.new()
 	title.text = "THE LAST WALL"
-	title.position = Vector2(0.0, 70.0)
-	title.size = Vector2(1280.0, 90.0)
+	title.theme_type_variation = "DisplayLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
-	add_child(title)
+	column.add_child(title)
 	var subtitle: Label = Label.new()
 	subtitle.text = "Hold the line. Wave after wave."
-	subtitle.position = Vector2(0.0, 160.0)
-	subtitle.size = Vector2(1280.0, 30.0)
+	subtitle.theme_type_variation = "MutedLabel"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
-	add_child(subtitle)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.position = Vector2(540.0, 240.0)
-	column.custom_minimum_size = Vector2(200.0, 0.0)
-	add_child(column)
+	column.add_child(subtitle)
+	column.add_child(UIGlyph.rule(320))
+	var gap: Control = Control.new()
+	gap.custom_minimum_size = Vector2(0.0, UITheme.spacing("md"))
+	column.add_child(gap)
 	for entry: Array in ENTRIES:
 		var label: String = entry[0]
 		var button: Button = Button.new()
 		button.text = label
+		button.theme_type_variation = "MainMenuButton"
 		button.disabled = not is_enabled(label)
 		if button.disabled:
 			button.tooltip_text = "Coming in %s" % entry[1]
 		button.pressed.connect(func() -> void: _on_pressed(label))
 		column.add_child(button)
 		_buttons[label] = button
+	var version: Label = Label.new()
+	version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
+	version.theme_type_variation = "MutedLabel"
+	version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	version.offset_right = -UITheme.spacing("lg")
+	version.offset_bottom = -UITheme.spacing("md")
+	add_child(version)
+	visibility_changed.connect(focus_first)
+	focus_first()
+
+
+## Puts keyboard and controller focus on the first enabled entry, so the menu is usable without a mouse.
+func focus_first() -> void:
+	if not visible:
+		return
+	for entry: Array in ENTRIES:
+		var button: Button = _buttons.get(entry[0], null)
+		if is_instance_valid(button) and not button.disabled and button.is_inside_tree():
+			button.grab_focus.call_deferred()
+			return
 
 
 func is_enabled(label: String) -> bool:

@@ -16,6 +16,7 @@ func show_hit(at: Vector2, amount: float) -> Label:
 		return null
 	var label: Label = Label.new()
 	label.text = "%d" % roundi(amount)
+	label.theme_type_variation = "DamageNumber"
 	label.position = at + Vector2(-8.0, -24.0)
 	add_child(label)
 	spawned_count += 1

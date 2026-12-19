@@ -130,7 +130,7 @@ func build(building_id: String, slot: int) -> bool:
 		return false
 	var cost: int = constructions.definition(building_id).build_cost
 	constructions.start_construction(building_id, slot)
-	float_text(SLOT_POSITIONS[slot], "-%d gold" % cost, Color(1.0, 0.8, 0.3))
+	float_text(SLOT_POSITIONS[slot], "-%d gold" % cost, UITheme.color("gold"))
 	return true
 
 
@@ -143,8 +143,8 @@ func float_text(at: Vector2, text: String, colour: Color) -> void:
 	var label: Label = Label.new()
 	label.text = text
 	label.position = at + Vector2(-20.0, -40.0)
+	label.theme_type_variation = "OverlayLabel"
 	label.add_theme_color_override("font_color", colour)
-	label.add_theme_font_size_override("font_size", 16)
 	add_child(label)
 	var tween: Tween = label.create_tween()
 	tween.set_parallel(true)
@@ -249,7 +249,7 @@ func recruit_archer(at: Vector2) -> Archer:
 		return null
 	var archer: Archer = units.recruit("archer", at)
 	if archer != null:
-		float_text(at, "Archer recruited", Color(0.7, 0.9, 1.0))
+		float_text(at, "Archer recruited", UITheme.color("accent"))
 	return archer
 
 
@@ -612,7 +612,7 @@ func _on_enemy_removed_for_objectives(enemy: Enemy) -> void:
 		return
 	var enemy_id: String = enemy.definition.enemy_id
 	if enemy.definition.gold_reward > 0:
-		float_text(enemy.global_position, "+%d gold" % enemy.definition.gold_reward, Color(1.0, 0.85, 0.3))
+		float_text(enemy.global_position, "+%d gold" % enemy.definition.gold_reward, UITheme.color("gold"))
 	objectives.record_kill(enemy_id)
 	final_battle.record_kill(enemy_id)
 	meta.on_kill(enemy_id)
@@ -634,7 +634,7 @@ func _on_produced(building_id: String, resource: String, amount: int) -> void:
 	var slot: int = constructions.slot_of(building_id)
 	if slot < 0:
 		return
-	float_text(SLOT_POSITIONS[slot], "+%d %s" % [amount, resource], Color(0.75, 0.9, 0.55))
+	float_text(SLOT_POSITIONS[slot], "+%d %s" % [amount, resource], UITheme.color(resource) if UITheme.has_token(resource) else UITheme.color("success"))
 
 
 func _on_wave_completed_for_objectives(wave_number: int) -> void:
