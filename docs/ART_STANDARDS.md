@@ -12,7 +12,7 @@ Owner: SVTLW-49. Applies to every sprite, tile, icon and effect in the game, pla
 
 ## Colour
 
-- A single palette file, `game/ui/palette.tres` (to be added with the final art pass), defines every colour the game uses. Code refers to palette entries, not hard-coded values.
+- UI colours, type sizes, spacing and radii live in one data file, `game/ui/theme/tokens.json` (SVTLW-117). `game/ui/theme/ui_theme.gd` builds the project theme from it. UI scripts pick a theme type variation or read a token and never set colours themselves; `tests/test_ui_theme.gd` enforces this. The tokens are plain data so an Unreal UI can reuse them.
 - Dark medieval base: stone and wood browns, desaturated greens for undead, muted red for danger and enemy markers.
 - Damage states on the wall use the colour ramp in `battlefield.gd` (`WALL_COLOURS`): intact, cracked, damaged, critical, destroyed. Critical uses the warning red.
 - Text on dark backgrounds must have a contrast ratio of at least 4.5:1. Warning and status colours must not be the only way information is shown (see accessibility, SVTLW-89).
@@ -35,11 +35,19 @@ Owner: SVTLW-49. Applies to every sprite, tile, icon and effect in the game, pla
 - Damage numbers: system font, 14 pt, colour from the palette by damage type. Off when the setting is off.
 - Screen shake is decided by the setting only and never by art.
 
+## UI theme
+
+- Direction: near-black blue surfaces, one cyan accent, hairline borders, a glow on the single key action only, a white focus ring on every control for keyboard and controller play.
+- Text is at least 4.5:1 and UI edges, focus and chart marks at least 3:1. The pairs are listed in `tokens.json` under `contrast` and asserted by the test.
+- Resources use a shape and a colour (diamond gold, square wood, hexagon stone, triangle iron), so they are never told apart by colour alone.
+- Charts use at most three series from the `series_*` tokens (validated for colour-blind separation), thin bars, and a text label and value on every mark.
+- The UI is laid out for 1280x720 and scales with `canvas_items` stretch and kept aspect (checked at 800x600, 1280x720 and 1920x1080).
+
 ## UI icons
 
 - One outline style: 2 px base outline, flat fill, no gradients.
 - Resource icons: gold, wood, stone, iron, research. Same size and padding.
-- Icons never replace text labels in the top bar. They sit beside them.
+- Icons never replace text labels in the top bar. They sit beside them. The HUD uses small drawn glyphs (`ui_glyph.gd`) until the icon art pass.
 
 ## Placeholder rules (M1 to M6)
 

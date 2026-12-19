@@ -19,6 +19,8 @@ var _by_id: Dictionary = {}
 ## Loads every .tres ResearchDefinition in the folder. Exported builds may list them as .remap files.
 func load_definitions(dir_path: String) -> void:
 	definitions.clear()
+	if not dir_path.ends_with("/"):
+		dir_path += "/"
 	for file_name: String in DirAccess.get_files_at(dir_path):
 		var path: String = dir_path + file_name.replace(".remap", "")
 		if not path.ends_with(".tres"):

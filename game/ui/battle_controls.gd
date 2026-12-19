@@ -11,10 +11,8 @@ var _built: bool = false
 const RECRUIT_START_X: float = 190.0
 const RECRUIT_STEP_X: float = 30.0
 const RECRUIT_Y: float = 300.0
-const ROW_A_Y: float = 640.0
-const ROW_B_Y: float = 680.0
-const PRESTIGE_PANEL_POSITION: Vector2 = Vector2(12.0, 230.0)
-const MESSAGE_POSITION: Vector2 = Vector2(12.0, 600.0)
+const PRESTIGE_PANEL_POSITION: Vector2 = Vector2(12.0, 150.0)
+const MESSAGE_POSITION: Vector2 = Vector2(12.0, 590.0)
 
 const BUILDING_IDS: Array[String] = ["tower", "archer_platform", "lumber_mill", "quarry", "iron_mine"]
 const BUILDING_LABELS: Dictionary = {
@@ -66,6 +64,7 @@ func bind(battlefield: Battlefield) -> void:
 func show_message(text: String) -> void:
 	if message_label == null:
 		message_label = Label.new()
+		message_label.theme_type_variation = "OverlayLabel"
 		message_label.position = MESSAGE_POSITION
 		add_child(message_label)
 	message_label.text = text
@@ -77,19 +76,28 @@ func build() -> void:
 		return
 	_built = true
 	layer = 26
+	# One dock along the bottom edge holds both rows, so the controls read as a single group.
+	var dock: PanelContainer = PanelContainer.new()
+	dock.theme_type_variation = "Dock"
+	dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	dock.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(dock)
+	var rows: VBoxContainer = VBoxContainer.new()
+	dock.add_child(rows)
 	var row_a: HBoxContainer = HBoxContainer.new()
-	row_a.position = Vector2(12.0, ROW_A_Y)
-	add_child(row_a)
+	rows.add_child(row_a)
 	_button(row_a, "Recruit", func() -> void: recruit())
-	_button(row_a, "Start Wave", func() -> void: start_wave())
+	_button(row_a, "Start Wave", func() -> void: start_wave()).theme_type_variation = "PrimaryButton"
 	for id: String in BUILDING_IDS:
 		_button(row_a, BUILDING_LABELS[id], func() -> void: build_building(id))
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_a.add_child(spacer)
 	_button(row_a, "Save", func() -> void: save())
-	_button(row_a, "Quit", func() -> void: quit_requested.emit())
+	_button(row_a, "Quit", func() -> void: quit_requested.emit()).theme_type_variation = "DangerButton"
 
 	var row_b: HBoxContainer = HBoxContainer.new()
-	row_b.position = Vector2(12.0, ROW_B_Y)
-	add_child(row_b)
+	rows.add_child(row_b)
 	for id: String in Abilities.DEFINITIONS:
 		_button(row_b, ABILITY_LABELS[id], func() -> void: use_ability(id))
 	_button(row_b, "Wall Up", func() -> void: upgrade_wall())
@@ -105,23 +113,17 @@ func build() -> void:
 func _build_prestige_panel() -> void:
 	var holder: PanelContainer = PanelContainer.new()
 	holder.position = PRESTIGE_PANEL_POSITION
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.11, 0.15, 0.97)
-	style.border_color = Color(0.45, 0.4, 0.3)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(8)
-	holder.add_theme_stylebox_override("panel", style)
+	holder.theme_type_variation = "RaisedPanel"
 	holder.visible = false
 	_prestige_holder = holder
 	add_child(holder)
 	_prestige_panel = VBoxContainer.new()
 	holder.add_child(_prestige_panel)
-	_button(_prestige_panel, "Prestige now (resets the run)", func() -> void: prestige())
+	_button(_prestige_panel, "Prestige now (resets the run)", func() -> void: prestige()).theme_type_variation = "DangerButton"
 	for relic_id: String in PRESTIGE_RELICS:
-		_button(_prestige_panel, "Buy relic: " + RELIC_LABELS[relic_id], func() -> void: buy_relic(relic_id))
+		_button(_prestige_panel, "Buy relic: " + RELIC_LABELS[relic_id], func() -> void: buy_relic(relic_id)).theme_type_variation = "CompactButton"
 	for path_id: String in PRESTIGE_PATHS:
-		_button(_prestige_panel, "Choose path: " + path_id.capitalize(), func() -> void: choose_path(path_id))
+		_button(_prestige_panel, "Choose path: " + path_id.capitalize(), func() -> void: choose_path(path_id)).theme_type_variation = "CompactButton"
 
 
 func toggle_prestige_panel() -> void:
@@ -173,6 +175,7 @@ func show_region_and_challenge() -> void:
 
 func _build_ending_label() -> void:
 	ending_label = Label.new()
+	ending_label.theme_type_variation = "OverlayLabel"
 	ending_label.position = Vector2(200.0, 300.0)
 	ending_label.visible = false
 	add_child(ending_label)
@@ -219,11 +222,12 @@ func save() -> bool:
 	return saved
 
 
-func _button(parent: Node, text: String, action: Callable) -> void:
+func _button(parent: Node, text: String, action: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = text
 	button.pressed.connect(action)
 	parent.add_child(button)
+	return button
 
 
 ## The wall has fallen. Offers a way back to the menu or out of the game (game-over screen, was missing).
@@ -232,23 +236,16 @@ func show_game_over() -> void:
 		return
 	_game_over_panel = PanelContainer.new()
 	_game_over_panel.position = Vector2(340.0, 230.0)
-	_game_over_panel.custom_minimum_size = Vector2(600.0, 240.0)
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.04, 0.04, 0.97)
-	style.border_color = Color(0.7, 0.2, 0.15)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(16)
-	_game_over_panel.add_theme_stylebox_override("panel", style)
+	_game_over_panel.custom_minimum_size = Vector2(600.0, 0.0)
+	_game_over_panel.theme_type_variation = "AlertPanel"
 	add_child(_game_over_panel)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", UITheme.spacing("lg"))
 	_game_over_panel.add_child(column)
 	var title: Label = Label.new()
 	title.text = "THE WALL HAS FALLEN"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", Color(0.9, 0.5, 0.4))
+	title.theme_type_variation = "DangerLabel"
 	column.add_child(title)
 	var detail: Label = Label.new()
 	detail.text = "Your last save is kept. Return to the menu to continue from it."
@@ -256,7 +253,7 @@ func show_game_over() -> void:
 	column.add_child(detail)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 20)
+	row.add_theme_constant_override("separation", UITheme.spacing("xl"))
 	column.add_child(row)
-	_button(row, "Main menu", func() -> void: get_tree().reload_current_scene())
+	_button(row, "Main menu", func() -> void: get_tree().reload_current_scene()).theme_type_variation = "PrimaryButton"
 	_button(row, "Quit", func() -> void: quit_requested.emit())
